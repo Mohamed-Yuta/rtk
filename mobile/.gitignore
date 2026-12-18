@@ -1,0 +1,12 @@
+# État local Expo
+.expo/
+.verification-export/
+
+# Configuration locale
+.env
+
+# Dépendances et sorties de construction
+node_modules/
+android/.gradle/
+android/app/build/
+

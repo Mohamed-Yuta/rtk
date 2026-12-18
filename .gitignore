@@ -1,0 +1,41 @@
+# Node
+node_modules/
+web/.next/
+web/out/
+
+# Expo / React Native
+mobile/.expo/
+mobile/android/app/build/
+mobile/android/build/
+mobile/android/.gradle/
+mobile/ios/build/
+*.jks
+*.keystore
+!mobile/android/app/debug.keystore
+
+# Python (backend a venir)
+venv/
+__pycache__/
+*.pyc
+
+# Editeurs
+.vscode/
+.idea/
+
+# Logs
+*.log
+npm-debug.log*
+yarn-error.log*
+
+# Environnement
+.env
+.env.local
+.env.*.local
+
+# Outils locaux
+.codex/
+.worktrees/
+
+# OS
+.DS_Store
+Thumbs.db

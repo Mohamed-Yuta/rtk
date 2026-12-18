@@ -1,0 +1,13 @@
+{
+  "build": {
+    "test-droplet": {
+      "distribution": "internal",
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_URL_API": "http://139.59.175.153:8000/api/v1"
+      }
+    }
+  }
+}

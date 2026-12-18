@@ -1,0 +1,46 @@
+{
+  "expo": {
+    "name": "Plateforme Foncier RTK",
+    "slug": "foncier-terrain",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icone-foncier.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#E6F4FE",
+        "foregroundImage": "./assets/icone-foncier.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "com.anonymous.foncierterrain"
+    },
+    "web": {
+      "favicon": "./assets/icone-foncier.png"
+    },
+    "plugins": [
+      "expo-dev-client",
+      "expo-sqlite",
+      "expo-secure-store",
+      "expo-splash-screen",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "usesCleartextTraffic": true
+          }
+        }
+      ],
+      "expo-status-bar"
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "fbe4698b-779f-4c33-80cb-5a1c16318ce3"
+      }
+    }
+  }
+}

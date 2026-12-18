@@ -1,0 +1,18 @@
+export const couleurs = {
+  fond: '#F8F9FF',
+  surface: '#FFFFFF',
+  surfaceFroide: '#E5EEFF',
+  surfaceActive: '#D3E4FE',
+  texteFort: '#0B1C30',
+  texteSecondaire: '#45464D',
+  bordure: '#C6C6CD',
+  ardoise: '#0F172A',
+  orange: '#F97316',
+  orangeFonce: '#9D4300',
+  bleu: '#2563EB',
+  vert: '#22C55E',
+  rouge: '#BA1A1A',
+  rougeClair: '#FFDAD6',
+  grisDesactive: '#8A8D94',
+  surfaceDesactivee: '#F0F1F4',
+};
