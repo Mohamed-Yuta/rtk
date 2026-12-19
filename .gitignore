@@ -39,3 +39,11 @@ yarn-error.log*
 # OS
 .DS_Store
 Thumbs.db
+.neon
+
+# Depots separes (forks), suivis par leur propre git
+/api/
+/web/
+
+# Documents (rapports, notes) : jamais pousses
+*.pdf

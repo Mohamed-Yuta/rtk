@@ -27,6 +27,15 @@ type ModuleNmeaBridge = {
   obtenirDonneesRecepteur: () => Promise<DonneesRecepteurGnss>;
 };
 
+/**
+ * Le pont natif n'existe que dans un build Android compile (expo run:android).
+ * Dans Expo Go il est absent : l'application reste utilisable, le leve se fait
+ * alors au GPS du telephone.
+ */
+export function pontDisponible(): boolean {
+  return Boolean(NativeModules.NmeaBridge);
+}
+
 function obtenirModuleNatif(): ModuleNmeaBridge {
   const moduleNatif = NativeModules.NmeaBridge as ModuleNmeaBridge | undefined;
   if (!moduleNatif) {
@@ -37,12 +46,39 @@ function obtenirModuleNatif(): ModuleNmeaBridge {
   return moduleNatif;
 }
 
+/**
+ * Motifs de nom Bluetooth -> marque. Table générique : ajouter une marque =
+ * ajouter une ligne, jamais de cas particulier dans le code.
+ * MÊME TABLE que tools/test_connexion_gnss.py (MOTIFS_MARQUES) : toute
+ * modification doit être reportée des deux côtés.
+ */
+export const MOTIFS_MARQUES: ReadonlyArray<readonly [RegExp, string]> = [
+  [/^(SP\d{2,3}|ProMark|PM\d|MobileMapper)/i, 'Spectra / Ashtech'],
+  [/^(i\d{2}|X\d{1,2}|LT\d{3}|CHC|M6|B5)/i, 'CHCNAV'],
+  [/^(R\d{1,2}|Trimble|DA\d|Catalyst)/i, 'Trimble'],
+  [/^(S\d{3}|Stonex)/i, 'Stonex'],
+  // « Galaxy » seul attraperait les écouteurs Samsung Galaxy Buds.
+  [/^(Galaxy\s?G\d|South|Inno)/i, 'South'],
+  [/^(Reach|Emlid)/i, 'Emlid'],
+  [/^(Oscar|David|Tersus)/i, 'Tersus'],
+  // Les Leica s'annoncent par leur numéro de série (ex. GS16 -> "GS3713008").
+  [/^(GS\d|Leica|Zeno)/i, 'Leica'],
+  [/^(Hiper|Topcon|Sokkia|GRX)/i, 'Topcon / Sokkia'],
+  [/^(Altus|APS|Septentrio)/i, 'Septentrio'],
+  [/^(ublox|u-blox|ZED|simpleRTK|ArduSimple|RTK2B)/i, 'u-blox'],
+  [/^(Geode|Juniper)/i, 'Juniper Geode'],
+  [/^(Arrow|EOS)/i, 'Eos Arrow'],
+  [/(GNSS|GPS|RTK|NMEA|CHC|Tersus|Oscar|Leica)/i, 'GNSS generique'],
+];
+
+/** Marque présumée d'après le nom Bluetooth, ou null. */
+export function detecterMarque(nom: string | null | undefined): string | null {
+  if (!nom) return null;
+  return MOTIFS_MARQUES.find(([motif]) => motif.test(nom))?.[1] ?? null;
+}
+
 export function ressembleRecepteurGnss(appareil: AppareilBluetooth) {
-  const texte = `${appareil.nom ?? ''} ${appareil.adresse}`.toLowerCase();
-  // Les Leica s'annoncent par leur numero de serie (ex. GS16 -> "GS3713008").
-  return ['gnss', 'gps', 'chc', 'tersus', 'oscar', 'rtk', 'nmea', 'leica']
-    .some((motif) => texte.includes(motif))
-    || /^gs\d/.test((appareil.nom ?? '').toLowerCase());
+  return detecterMarque(appareil.nom) !== null;
 }
 
 export async function demanderPermissionBluetooth() {
@@ -190,14 +226,14 @@ export function diagnostiquerFlux(
     return {
       niveau: 'alerte',
       texte: 'Le récepteur n’envoie aucune donnée. Activez la sortie NMEA sur son port Bluetooth '
-        + '(Captivate : Connexions → Sortie NMEA, trames GGA + GST à 1 s), puis reconnectez.',
+        + '(logiciel du constructeur : trames GGA + GST à 1 s), puis reconnectez.',
     };
   }
   if (trame.compteur === 0) {
     return {
       niveau: 'alerte',
       texte: `Données reçues (${trame.octets} octets) mais pas au format NMEA. `
-        + 'Réglez la sortie du récepteur en NMEA 0183 (et non en format Leica).',
+        + 'Réglez la sortie du récepteur en NMEA 0183 (et non dans un format binaire du constructeur).',
     };
   }
   const position = trame.position ?? trame.gga ?? 0;
@@ -225,6 +261,7 @@ export function sAbonnerAuPont(
   surTrame?: (trame: TrameNmeaBrute) => void,
   surSansPosition?: (horodatage: number) => void,
 ) {
+  if (!pontDisponible()) return () => {};
   const emetteur = new NativeEventEmitter(NativeModules.NmeaBridge);
   const abonnementFix = emetteur.addListener('onGnssFix', (fix: FixGnss) => surFix(fix));
   const abonnementEtat = emetteur.addListener('onEtatPontRtk', (etat: EtatPontRtk) => surEtat(etat));

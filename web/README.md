@@ -1,56 +1,37 @@
-# Plateforme web — Foncier RTK
+# GNSS Platform — Web
 
-Interface Next.js de visualisation des parcelles et des levés RTK.
+Admin web app for the GNSS field data platform: users, projects and their teams, field sessions, and a map of
+collected positions coloured by fix quality.
 
-## Prérequis
+React + Vite + TypeScript, shadcn/ui (Base UI), Tailwind CSS 4, Framer Motion, TanStack Query, React Router, MapLibre GL.
+Talks to [gnss-platform-api](https://github.com/Rida-Lamiini/gnss-platform-api).
 
-- Node.js 20 ou plus
-- API foncière accessible sur `http://localhost:8000` *(backend à créer, voir `ETAT_AVANCEMENT.md`)*
+## Run
 
-## Configuration
-
-```bash
-cp .env.example .env.local
-```
-
-`URL_API_FONCIER` pointe vers le backend.
-
-## Commandes
+Needs [Bun](https://bun.sh) 1.3+ and the API running (default `http://localhost:3000`).
 
 ```bash
-npm install
-npm run dev          # développement
-npm run build        # build de production
-npm start            # serveur de production
-npx tsc --noEmit     # vérification du typage
-npx eslint src       # lint
+bun install
+cp .env.example .env     # optional: change API_PROXY_TARGET
+bun run dev              # http://localhost:5173, /api is proxied to the API
+bun run build            # type-check + production build into dist/
 ```
+
+## Deploying
+
+- **Same domain as the API** (reverse proxy sends `/api` to the API): leave `VITE_API_URL` empty.
+- **Separate domain**: build with `VITE_API_URL=https://your-api.example.com`, and on the API set
+  `WEB_ORIGIN=<this app's URL>` and `COOKIE_SAMESITE=None` (HTTPS required for cross-site cookies).
+
+`dist/` is a static single-page app: serve `index.html` for unknown paths.
 
 ## Pages
 
-| Route | Contenu |
+| Path | Page |
 |---|---|
-| `/connexion` | Authentification |
-| `/changer-mot-de-passe` | Changement de mot de passe imposé |
-| `/portail-sig` | Carte des parcelles, fonds standard/satellite, limites administratives |
-| `/parcelles` | Liste des relevés, filtres géographiques |
-| `/leves-rtk` | Consultation des sommets RTK d'une parcelle |
-| `/profil` | Profil de l'utilisateur connecté |
-
-## Structure
-
-```
-src/
-├── app/
-│   ├── (espace)/    pages protégées, sous la coquille applicative
-│   └── api/         routes proxy vers le backend
-├── composants/      carte-leaflet, consultation-leves-rtk, barre-laterale…
-├── services/        parcelles, leves-rtk, authentification, client-http
-├── types/           parcelle, leve-rtk, session, localite
-└── donnees/         navigation et rôles
-```
-
-## Accès par rôle
-
-La navigation et les gardes de route s'appuient sur `src/donnees/navigation.ts`.
-Rôles : `ADMIN`, `AGENT_TECHNICIEN_FONCIER`, `GEOMETRE_EXPERT`, `CONSERVATION_FONCIERE`.
+| `/login` | sign-in (admins and supervisors only) |
+| `/` | overview: counts, latest sessions, projects |
+| `/carte` | map: filter by project, toggle fix-quality classes, streets/satellite |
+| `/projets`, `/projets/:id` | projects, team members, linked sessions |
+| `/sessions` | field sessions: link to a project and operator |
+| `/utilisateurs` | users (admins only) |

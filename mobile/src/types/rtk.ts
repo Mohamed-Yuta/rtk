@@ -126,13 +126,17 @@ export type EtatPontRtk = {
   adresseAppareil: string | null;
 };
 
+/** Échelle GGA complète (le pont y ramène toutes les marques). */
 export const LIBELLES_FIX_GNSS: Record<number, string> = {
   0: 'Invalide',
   1: 'GPS autonome',
   2: 'DGPS',
+  3: 'PPS',
   4: 'RTK FIXE',
   5: 'RTK Flottant',
   6: 'Estime',
+  7: 'Saisie manuelle',
+  8: 'Simulation',
 };
 
 export function libelleFixGnss(fixQuality: number | null) {

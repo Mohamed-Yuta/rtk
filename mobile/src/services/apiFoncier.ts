@@ -1,11 +1,32 @@
-const URL_API = process.env.EXPO_PUBLIC_URL_API ?? 'http://localhost:8000/api/v1';
+/**
+ * Adresse de l'API. Elle est figée dans l'APK au moment de la construction,
+ * donc elle doit pointer sur un nom stable : la Neon Function de la branche
+ * visée, et non une adresse IP de machine.
+ */
+const URL_API = process.env.EXPO_PUBLIC_URL_API ?? 'http://localhost:3000/api';
 
+/**
+ * Le serveur n'a pas pu etre joint : la requete n'est jamais partie, ou la
+ * reponse n'est jamais revenue. A distinguer d'une reponse d'erreur du
+ * serveur, qui elle prouve qu'il repond.
+ */
+export class ErreurReseau extends Error {
+  readonly reseau = true;
+
+  constructor(cause: unknown) {
+    const detail = cause instanceof Error ? cause.message : String(cause);
+    super(`Serveur injoignable (${detail})`);
+    this.name = 'ErreurReseau';
+  }
+}
+
+/**
+ * Vrai quand le serveur n'a pas repondu. Le test porte sur le TYPE de
+ * l'erreur, jamais sur son texte : le message de fetch change d'un telephone
+ * et d'une version d'Android a l'autre.
+ */
 export function estErreurConnexion(erreur: unknown) {
-  const message = erreur instanceof Error ? erreur.message : String(erreur);
-  return message.includes('Network request failed')
-    || message.includes('Failed to fetch')
-    || message.includes('Connexion')
-    || message.includes('Serveur indisponible');
+  return erreur instanceof ErreurReseau;
 }
 
 type OptionsRequete = {
@@ -35,15 +56,22 @@ function texteErreurApi(donnees: unknown) {
 
 export async function appelerApiFoncier<T>(chemin: string, options: OptionsRequete = {}): Promise<T> {
   const corps = options.formulaire ?? (options.corps ? JSON.stringify(options.corps) : undefined);
-  const reponse = await fetch(`${URL_API}${chemin}`, {
-    body: corps,
-    headers: {
-      Accept: 'application/json',
-      ...(!options.formulaire ? { 'Content-Type': 'application/json' } : {}),
-      ...(options.jeton ? { Authorization: `Jeton ${options.jeton}` } : {}),
-    },
-    method: options.methode ?? 'GET',
-  });
+  let reponse: Response;
+  try {
+    reponse = await fetch(`${URL_API}${chemin}`, {
+      body: corps,
+      headers: {
+        Accept: 'application/json',
+        ...(!options.formulaire ? { 'Content-Type': 'application/json' } : {}),
+        ...(options.jeton ? { Authorization: `Bearer ${options.jeton}` } : {}),
+      },
+      method: options.methode ?? 'GET',
+    });
+  } catch (erreur) {
+    // fetch ne rejette que si la requete n'a pas abouti : serveur absent,
+    // DNS, Wi-Fi coupe, delai depasse. Un 401 ou un 500 passe par reponse.ok.
+    throw new ErreurReseau(erreur);
+  }
 
   const texte = await reponse.text();
   let donnees: unknown = null;

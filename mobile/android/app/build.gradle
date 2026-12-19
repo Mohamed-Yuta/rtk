@@ -87,9 +87,21 @@ android {
     buildToolsVersion rootProject.ext.buildToolsVersion
     compileSdk rootProject.ext.compileSdkVersion
 
-    namespace 'com.anonymous.bmrterrain'
+    // Windows refuse les chemins de plus de 260 caracteres, et les objets C++
+    // embarquent le chemin source complet. Sur un projet range profond :
+    //   ./gradlew assembleRelease -PcheminNatifCourt=C:/n
+    def cheminNatifCourt = findProperty('cheminNatifCourt')
+    if (cheminNatifCourt) {
+        externalNativeBuild {
+            cmake {
+                buildStagingDirectory = file(cheminNatifCourt)
+            }
+        }
+    }
+
+    namespace 'com.anonymous.foncierterrain'
     defaultConfig {
-        applicationId 'com.anonymous.bmrterrain'
+        applicationId 'com.anonymous.foncierterrain'
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1
@@ -155,6 +167,9 @@ android {
 dependencies {
     // The version of react-native is set by the React Native Gradle Plugin
     implementation("com.facebook.react:react-android")
+
+    // Tests JVM du parseur NMEA (src/test) : ./gradlew :app:testDebugUnitTest
+    testImplementation("junit:junit:4.13.2")
 
     def isGifEnabled = (findProperty('expo.gif.enabled') ?: "") == "true";
     def isWebpEnabled = (findProperty('expo.webp.enabled') ?: "") == "true";

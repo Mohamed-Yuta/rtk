@@ -10,10 +10,15 @@ type Proprietes = {
   onLeve?: () => void;
   onReglages?: () => void;
   onSync?: () => void;
+  /**
+   * Dossiers en attente d'envoi. Affiché sur l'onglet de synchronisation :
+   * l'agent voit qu'il lui reste du travail à remonter sans ouvrir l'écran.
+   */
+  enAttente?: number;
 };
 
 export function NavigationBasse(proprietes: Proprietes) {
-  const { ongletActif, onLeve, onReglages, onSync } = proprietes;
+  const { enAttente = 0, ongletActif, onLeve, onReglages, onSync } = proprietes;
   const actions: Partial<Record<OngletNavigation, () => void>> = {
     leve: onLeve,
     reglages: onReglages,
@@ -27,7 +32,14 @@ export function NavigationBasse(proprietes: Proprietes) {
 
         return (
           <Pressable key={cle} onPress={actions[cle]} style={[styles.item, actif && styles.itemActif]}>
-            <Icone color={actif ? couleurs.orangeFonce : '#76777D'} size={25} strokeWidth={2.6} />
+            <View>
+              <Icone color={actif ? couleurs.primaireFonce : '#737373'} size={25} strokeWidth={2.6} />
+              {cle === 'sync' && enAttente > 0 ? (
+                <View style={styles.compteur}>
+                  <Text style={styles.texteCompteur}>{enAttente > 9 ? '9+' : enAttente}</Text>
+                </View>
+              ) : null}
+            </View>
             <Text style={[styles.texte, actif && styles.texteActif]}>{libelle}</Text>
           </Pressable>
         );
@@ -40,7 +52,7 @@ const styles = StyleSheet.create({
   navigation: {
     alignItems: 'center',
     backgroundColor: couleurs.surface,
-    borderTopColor: '#E3E7EF',
+    borderTopColor: '#E5E5E5',
     borderTopWidth: 1,
     bottom: 0,
     elevation: 14,
@@ -51,23 +63,36 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     position: 'absolute',
     right: 0,
-    shadowColor: '#0B1C30',
+    shadowColor: '#0A0A0A',
     shadowOpacity: 0.08,
     shadowRadius: 16,
   },
   item: {
     alignItems: 'center',
-    borderRadius: 18,
+    borderRadius: 12,
     gap: 4,
     justifyContent: 'center',
     minHeight: 56,
     minWidth: 76,
   },
   itemActif: {
-    backgroundColor: '#FFF4EA',
-    borderColor: '#FED7AA',
+    backgroundColor: '#E6F2EF',
+    borderColor: '#BFDED7',
     borderWidth: 1,
   },
-  texte: { color: '#76777D', fontSize: 11, fontWeight: '900' },
-  texteActif: { color: couleurs.orangeFonce },
+  compteur: {
+    alignItems: 'center',
+    backgroundColor: couleurs.alerte,
+    borderRadius: 999,
+    justifyContent: 'center',
+    minWidth: 18,
+    paddingHorizontal: 4,
+    paddingVertical: 1,
+    position: 'absolute',
+    right: -8,
+    top: -5,
+  },
+  texteCompteur: { color: '#FFFFFF', fontSize: 10, fontWeight: '800' },
+  texte: { color: '#737373', fontSize: 11, fontWeight: '700' },
+  texteActif: { color: couleurs.primaireFonce },
 });

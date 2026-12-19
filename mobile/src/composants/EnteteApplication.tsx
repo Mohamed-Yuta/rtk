@@ -38,7 +38,7 @@ const styles = StyleSheet.create({
   },
   marque: { alignItems: 'center', flexDirection: 'row', gap: 9 },
   logo: { borderRadius: 10, height: 34, width: 34 },
-  nomApplication: { color: couleurs.texteFort, fontSize: 20, fontWeight: '900' },
+  nomApplication: { color: couleurs.texteFort, fontSize: 20, fontWeight: '700' },
   zoneDroite: { alignItems: 'center', flexDirection: 'row', gap: 10 },
   badgeConnexion: {
     alignItems: 'center',
@@ -49,11 +49,11 @@ const styles = StyleSheet.create({
     minHeight: 32,
     paddingHorizontal: 12,
   },
-  pointConnexion: { backgroundColor: couleurs.vert, borderRadius: 999, height: 9, width: 9 },
-  texteBadge: { color: couleurs.texteSecondaire, fontSize: 12, fontWeight: '900' },
+  pointConnexion: { backgroundColor: couleurs.succes, borderRadius: 999, height: 9, width: 9 },
+  texteBadge: { color: couleurs.texteSecondaire, fontSize: 12, fontWeight: '700' },
   avatar: {
     alignItems: 'center',
-    backgroundColor: couleurs.ardoise,
+    backgroundColor: couleurs.encre,
     borderColor: couleurs.bordure,
     borderRadius: 999,
     borderWidth: 1,
@@ -61,5 +61,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     width: 38,
   },
-  avatarTexte: { color: '#FFFFFF', fontSize: 12, fontWeight: '900' },
+  avatarTexte: { color: '#FFFFFF', fontSize: 12, fontWeight: '700' },
 });

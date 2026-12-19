@@ -9,17 +9,15 @@ import { couleurs } from '../theme/couleurs';
 import type { UtilisateurConnecte } from '../types/session';
 
 type Proprietes = {
+  /** Dossiers en attente d'envoi, pour la pastille de la navigation. */
+  enAttente: number;
   onDeconnexion: () => void;
   onLeve: () => void;
   onSync: () => void;
   utilisateur: UtilisateurConnecte;
 };
 
-function nomComplet(utilisateur: UtilisateurConnecte) {
-  return `${utilisateur.prenom} ${utilisateur.nom}`.trim();
-}
-
-export function EcranReglages({ onDeconnexion, onLeve, onSync, utilisateur }: Proprietes) {
+export function EcranReglages({ enAttente, onDeconnexion, onLeve, onSync, utilisateur }: Proprietes) {
   return (
     <View style={styles.ecran}>
       <EnteteApplication />
@@ -30,9 +28,9 @@ export function EcranReglages({ onDeconnexion, onLeve, onSync, utilisateur }: Pr
         </View>
 
         <CarteProfilAgent
-          equipe={utilisateur.organisme ?? 'Equipe terrain foncier'}
-          nom={nomComplet(utilisateur)}
-          role="Agent technicien foncier"
+          equipe="Équipe terrain foncier"
+          nom={utilisateur.nom}
+          role="Agent de terrain"
           session={`Compte actif : ${utilisateur.email}`}
         />
 
@@ -64,7 +62,7 @@ export function EcranReglages({ onDeconnexion, onLeve, onSync, utilisateur }: Pr
         </View>
       </ScrollView>
 
-      <NavigationBasse ongletActif="reglages" onLeve={onLeve} onSync={onSync} />
+      <NavigationBasse enAttente={enAttente} ongletActif="reglages" onLeve={onLeve} onSync={onSync} />
     </View>
   );
 }
@@ -72,8 +70,8 @@ export function EcranReglages({ onDeconnexion, onLeve, onSync, utilisateur }: Pr
 const styles = StyleSheet.create({
   ecran: { backgroundColor: couleurs.fond, flex: 1 },
   contenu: { gap: 18, paddingBottom: 108, paddingHorizontal: 20, paddingTop: 20 },
-  titre: { color: couleurs.texteFort, fontSize: 26, fontWeight: '900' },
+  titre: { color: couleurs.texteFort, fontSize: 26, fontWeight: '700' },
   description: { color: couleurs.texteSecondaire, fontSize: 15, lineHeight: 22, marginTop: 4 },
   section: { gap: 10 },
-  surtitre: { color: couleurs.texteSecondaire, fontSize: 13, fontWeight: '900' },
+  surtitre: { color: couleurs.texteSecondaire, fontSize: 13, fontWeight: '700' },
 });

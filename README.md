@@ -1,106 +1,85 @@
-# Plateforme Foncier RTK
+# Foncier RTK — application de terrain
 
-Socle technique pour un projet de **sécurisation foncière** : relevé de parcelles au
-récepteur **RTK** depuis le terrain, et plateforme web de visualisation.
+Application Android de **levé parcellaire et de bornage au GNSS/RTK**, pour la
+sécurisation foncière au Maroc. L'agent lève les bornes d'une parcelle avec un
+récepteur centimétrique, mène l'enquête parcellaire, et envoie le dossier au
+serveur quand le réseau revient.
 
-Le dépôt contient deux applications :
+Elle fonctionne **entièrement hors ligne** : dans un douar sans couverture, la
+carte s'affiche, le levé se fait et les dossiers s'empilent sur le téléphone.
 
-| Dossier | Rôle | Pile |
+## Les trois dépôts
+
+| Dépôt | Rôle |
+|---|---|
+| **ce dépôt** (`mobile/`) | l'application de terrain, Expo / React Native |
+| [`gnss-platform-api`](https://github.com/Mohamed-Yuta/gnss-platform-api) | l'API, Bun + Hono, déployée en Neon Function |
+| [`gnss-platform-web`](https://github.com/Mohamed-Yuta/gnss-platform-web) | le géoportail du bureau, React + MapLibre |
+
+Les trois partagent la même base **Neon Postgres + PostGIS**.
+
+## Ce que fait l'application
+
+**Récepteur GNSS** — pont Bluetooth **générique, toutes marques**. Il décode
+trois familles de trames, ce qui couvre la quasi-totalité du marché :
+
+| Famille | Trames | Récepteurs |
 |---|---|---|
-| [`mobile/`](mobile/) | Application terrain : connexion agent, levé de parcelle (RTK / GPS / carte / saisie), synchronisation hors ligne | Expo · React Native · TypeScript · SQLite |
-| [`web/`](web/) | Plateforme de visualisation : connexion, portail SIG, liste des parcelles, consultation des levés RTK | Next.js · React · TypeScript · Leaflet |
+| NMEA standard | `GGA`, `GNS`, `RMC` | CHCNAV, Stonex, South, Emlid, u-blox, Leica, Tersus… |
+| Ashtech | `$PASHR,POS` | Spectra, ProMark, Magellan |
+| Trimble | `$PTNL,GGK` | Trimble et compatibles |
 
-Le backend n'existe pas encore : voir [ETAT_AVANCEMENT.md](ETAT_AVANCEMENT.md).
+Toutes les valeurs reçues sont conservées, et la dernière trame brute de chaque
+type est gardée telle quelle — y compris les trames non décodées.
 
----
+**Levé** — carte plein écran, deux boutons : *Lever* et *Enquêter*. Une borne
+n'est acceptée qu'en **RTK fixe avec une précision mesurée ≤ 5 cm** ; tout le
+reste exige de forcer la capture, et la borne est alors marquée comme telle.
+Moyennage possible sur 10 époques. Entre deux bornes, on saisit le voisin et
+les obstacles (oued, séguia, mur, piste, ligne électrique…).
 
-## Origine du code
+**Sans fond de carte** — faute d'orthophotos, la carte bascule sur un
+quadrillage métrique quand le réseau manque. Leaflet est embarqué dans
+l'application, donc la carte s'affiche même sans internet.
 
-Ce projet repart du socle technique de la plateforme BMR (gestion des bâtiments
-menaçant ruine). Tout le métier BMR a été retiré — enquête sociale, fiches
-bâtiment, expertises, attestations, backend Django. Ne subsistent que la
-connexion, la capture de position, la synchronisation hors ligne et la carte.
+**Envoi** — un dossier part d'un bloc : parcelle, bornes, propriétaires,
+riverains et données brutes du récepteur. L'envoi est **rejouable sans
+doublon** (l'identifiant vient du téléphone) et reprend après une coupure.
+Chaque dossier porte son état : à envoyer, envoyé, refusé avec le motif.
 
-Voir [CONTEXTE.md](CONTEXTE.md) pour le périmètre fonctionnel visé.
-
----
-
-## Démarrage
-
-### Prérequis
-
-- Node.js 20+
-- Docker (pour PostGIS)
-- Un téléphone Android avec Expo Go, ou un émulateur
-
-### Base de données
-
-```bash
-cp .env.example .env
-docker compose up -d db
-```
-
-### Application mobile
+## Démarrer
 
 ```bash
 cd mobile
-cp .env.example .env
 npm install
-npm run demarrer
+cp .env.example .env     # puis renseigner EXPO_PUBLIC_URL_API
+npx expo start
 ```
 
-### Plateforme web
+Le pont Bluetooth **ne fonctionne pas dans Expo Go** : il faut un APK.
 
 ```bash
-cd web
-cp .env.example .env.local
-npm install
-npm run dev
+cd mobile/android
+./gradlew assembleRelease
 ```
 
-L'interface est servie sur `http://localhost:3000`.
+> Sous Windows, si le chemin du projet dépasse 260 caractères, la compilation
+> native échoue. Passez `-PcheminNatifCourt=C:/n` pour déporter les objets C++.
 
-> Les deux applications appellent une API qui n'est pas encore écrite. Elles
-> démarrent et s'affichent, mais toute requête réseau échoue tant que le backend
-> n'existe pas. Le levé mobile, lui, fonctionne hors ligne : il s'enregistre en
-> SQLite et attend la synchronisation.
-
----
-
-## Vérifications
+## Tests
 
 ```bash
-cd mobile && npx tsc --noEmit    # typage de l'app mobile
-cd web   && npx tsc --noEmit     # typage de la plateforme web
-cd web   && npm run lint         # ESLint Next.js
+cd mobile && npx tsc --noEmit        # typage
 ```
 
----
+Le parseur NMEA est en Kotlin pur, sans dépendance Android :
+`mobile/android/app/src/test/.../AnalyseurNmeaGnssTest.kt` tourne sur la JVM.
 
-## Structure
+## À savoir
 
-```
-mobile/src/
-├── ecrans/          EcranConnexion, EcranLeveParcelle, EcranSynchronisation, EcranReglages
-├── composants/      CartePosition (WebView Leaflet), ChampFormulaire, NavigationBasse…
-├── services/        apiFoncier, parcelles, empriseParcelle (géométrie), moteurSynchronisation
-├── types/           parcelle, releveParcelle, synchronisation, session
-└── theme/           couleurs
-
-web/src/
-├── app/
-│   ├── connexion/              authentification
-│   ├── (espace)/portail-sig/   carte des parcelles
-│   ├── (espace)/parcelles/     liste des relevés
-│   ├── (espace)/leves-rtk/     consultation des sommets RTK
-│   └── api/                    routes proxy vers le backend
-├── composants/      carte-leaflet, consultation-leves-rtk, barre-laterale…
-├── services/        parcelles, leves-rtk, authentification, client-http
-└── types/           parcelle, leve-rtk, session, localite
-```
-
----
-
-## Licence
-
-Voir [LICENSE](LICENSE).
+- La **surface** est calculée en projection équirectangulaire : suffisante pour
+  l'affichage, **pas pour une valeur juridique**. Le passage en Lambert Maroc
+  reste à faire.
+- Sans serveur joignable, la session s'ouvre en **mode terrain** et le mot de
+  passe n'est pas vérifié — il n'y a pas de serveur pour le faire. Les vrais
+  identifiants sont exigés à l'envoi.
